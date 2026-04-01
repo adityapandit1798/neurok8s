@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: app
+  labels:
+    app: worker
+    version: v1.0.0
+spec:
+  replicas: 1  # KEDA will manage scaling
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+        version: v1.0.0
+    spec:
+      containers:
+      - name: worker
+        image: addydaddyaddydaddy/neurok8s-worker:v1.0.0  # ← UPDATE THIS
+        imagePullPolicy: Always
+        env:
+        - name: RABBIT_HOST
+          value: "rabbitmq.app.svc.cluster.local"
+        - name: RABBIT_PORT
+          value: "5672"
+        - name: RABBIT_USER
+          value: "admin"
+        - name: RABBIT_PASS
+          value: "admin123"
+        - name: QUEUE_NAME
+          value: "orders"
+        - name: PROCESS_TIME_MIN
+          value: "0.5"
+        - name: PROCESS_TIME_MAX
+          value: "2.0"
+        - name: ERROR_RATE
+          value: "0"
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "128Mi"
+            cpu: "200m"

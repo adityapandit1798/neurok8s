@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ai-agent-config
+  namespace: aiops
+data:
+  OLLAMA_URL: "http://ollama.aiops.svc.cluster.local:11434"
+  LOKI_URL: "http://loki.monitoring.svc.cluster.local:3100"
+  MODEL_NAME: "tinyllama"
+  LOG_LIMIT: "30"
+  LOG_TIME_RANGE: "10m"

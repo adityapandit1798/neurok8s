@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🚀 NeuroK8s Order Demo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; }
+    .card { border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin: 10px 0; }
+    input, button { padding: 10px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+    button { background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    .result { background: #f8f9fa; padding: 10px; border-radius: 4px; margin-top: 10px; white-space: pre-wrap; }
+    .status { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+    .status.ok { background: #d4edda; color: #155724; }
+    .status.err { background: #f8d7da; color: #721c24; }
+  </style>
+</head>
+<body>
+  <h1>🚀 NeuroK8s Order Demo</h1>
+  
+  <div class="card">
+    <h3>📦 Place Order</h3>
+    <form id="orderForm">
+      <input id="customer" placeholder="Customer name *" required>
+      <input id="product" placeholder="Product name *" required>
+      <input id="quantity" type="number" value="1" min="1" placeholder="Quantity">
+      <button type="submit">Place Order</button>
+    </form>
+    <div id="result" class="result" style="display:none"></div>
+  </div>
+
+  <div class="card">
+    <h3>🧪 Load Testing</h3>
+    <button onclick="generateLoad(10)">Generate 10 Orders</button>
+    <button onclick="generateLoad(50)">Generate 50 Orders</button>
+    <button onclick="generateLoad(100)">Generate 100 Orders</button>
+  </div>
+
+  <div class="card">
+    <h3>🐛 Chaos Testing</h3>
+    <button onclick="simulateError(50)">Simulate 50% Error Rate</button>
+    <button onclick="simulateError(100)">Simulate 100% Error Rate</button>
+  </div>
+
+  <script>
+    // Update this to match your backend NodePort
+    const API_BASE = 'http://192.168.192.187:30021';
+    
+    document.getElementById('orderForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const result = document.getElementById('result');
+      result.style.display = 'block';
+      result.textContent = 'Submitting...';
+      
+      try {
+        const res = await fetch(`${API_BASE}/order`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            customer: document.getElementById('customer').value,
+            product: document.getElementById('product').value,
+            quantity: parseInt(document.getElementById('quantity').value)
+          })
+        });
+        const data = await res.json();
+        result.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        result.textContent = `Error: ${err.message}`;
+      }
+    };
+    
+    async function generateLoad(count) {
+      const result = document.getElementById('result');
+      result.style.display = 'block';
+      result.textContent = `Generating ${count} orders...`;
+      
+      try {
+        const res = await fetch(`${API_BASE}/simulate-load`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({count})
+        });
+        const data = await res.json();
+        result.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        result.textContent = `Error: ${err.message}`;
+      }
+    }
+    
+    async function simulateError(rate) {
+      const result = document.getElementById('result');
+      result.style.display = 'block';
+      result.textContent = `Simulating ${rate}% error rate...`;
+      
+      try {
+        const res = await fetch(`${API_BASE}/simulate-error`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({error_rate: rate})
+        });
+        const data = await res.json();
+        result.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        result.textContent = `Error: ${err.message}`;
+      }
+    }
+  </script>
+</body>
+</html>

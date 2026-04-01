@@ -1,0 +1,33 @@
+prometheus:
+  prometheusSpec:
+    storageSpec:
+      emptyDir: {}
+    retention: 6h
+
+alertmanager:
+  alertmanagerSpec:
+    storage:
+      emptyDir: {}
+
+grafana:
+  persistence:
+    enabled: false
+  service:
+    type: NodePort
+    nodePort: 30000
+  adminPassword: "admin123"  # Change this in production!
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+      - name: Loki
+        type: loki
+        url: http://loki:3100
+        access: proxy
+        isDefault: false
+
+# Disable unused components to save resources on baremetal
+kubeStateMetrics:
+  enabled: true
+nodeExporter:
+  enabled: true

@@ -1,0 +1,25 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: worker-scaler
+  namespace: app
+  labels:
+    app: worker
+spec:
+  scaleTargetRef:
+    name: worker
+    kind: Deployment
+  minReplicaCount: 1
+  maxReplicaCount: 10
+  pollingInterval: 15
+  cooldownPeriod: 30
+  triggers:
+  - type: rabbitmq
+    metadata:
+      protocol: amqp
+      queueName: orders
+      host: amqp://rabbitmq.app.svc.cluster.local:5672  # ← Added amqp:// scheme!
+      username: admin
+      password: admin123
+      mode: QueueLength
+      value: "5"
