@@ -102,6 +102,8 @@
 
 ## 🔄 Architecture & Data Flow
 
+![Architecture Overview](screenshots/queue-depth-driven-KEDA-autoscaling.png)
+
 ```
 ┌─────────────────────────────────────────────────────────┐
 │                    USER / FRONTEND                       │
@@ -270,6 +272,8 @@ spec:
 
 ### Testing Auto-Scaling
 
+![Load Testing Interface](screenshots/simulate-load.png)
+
 ```bash
 # Watch worker pods
 watch -n 2 'kubectl get pods -n app -l app=worker'
@@ -290,6 +294,8 @@ curl -X POST http://192.168.192.187:30021/simulate-load \
 ---
 
 ## 🤖 How the AI Ops Agent Works
+
+![AI Analysis Workflow](screenshots/AI-analysis-on-errors.png)
 
 ### AI Agent Architecture
 
@@ -317,6 +323,8 @@ Ollama returns analysis: "ROOT CAUSE: ... | FIX: ..."
         ▼
 AI Agent saves suggestion to ConfigMap / sends to Slack
 ```
+
+![AI Agent Trigger](screenshots/trigger-AI-for errors.png)
 
 ### AI Agent API Endpoints
 
@@ -503,6 +511,16 @@ kubectl get alertmanagerconfig -n monitoring | grep aiops
 | **Frontend UI** | `http://192.168.192.187:30022` | None | User interface |
 | **Ollama API** | `http://192.168.192.187:30030` | None | LLM API (debug) |
 | **AI Agent API** | `http://192.168.192.187:30031` | None | AI analysis, webhook |
+
+### Service Screenshots
+
+![Prometheus Dashboard](screenshots/prometheus.png)
+
+![RabbitMQ Management](screenshots/rabbit-mq.png)
+
+![Grafana Logs](screenshots/loki-logs-in-grafana.png)
+
+![Ollama LLM Service](screenshots/ollama-integration.png)
 
 > 🔐 **Production**: Replace `admin123` with strong passwords and use ingress + TLS.
 
